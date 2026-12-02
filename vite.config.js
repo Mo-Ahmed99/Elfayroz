@@ -8,7 +8,11 @@ function searchFiles(env) {
   return {
     name: 'fayrouz-seo-files',
     writeBundle(options) {
-      const site = (env.VITE_SITE_URL || 'http://localhost:5173').replace(/\/$/, '');
+      const vercelHost = process.env.VERCEL_ENV === 'production'
+        ? (process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL)
+        : (process.env.VERCEL_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL);
+      const configuredSite = env.VITE_SITE_URL || vercelHost || 'http://localhost:5173';
+      const site = (configuredSite.includes('://') ? configuredSite : `https://${configuredSite}`).replace(/\/$/, '');
       const pages = ['/', '/products', '/about', '/contact'];
       const urls = pages.map((path) => `<url><loc>${site}${path}</loc></url>`).join('');
       writeFileSync(resolve(options.dir || 'dist', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
